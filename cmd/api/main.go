@@ -15,6 +15,8 @@ func main(){
 
 	mux.HandleFunc("GET /", c.Health)
 
+	mux.HandleFunc("POST /url", c.POSTLongUrl)
+
 	err := http.ListenAndServe(":8080", mux)
 	if errors.Is(err, http.ErrServerClosed) {
 		fmt.Println("Server Closed")
