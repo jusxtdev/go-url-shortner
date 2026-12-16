@@ -1,0 +1,44 @@
+# Binaries
+/bin/
+/build/
+/dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Go build/workspace files
+go.work
+go.work.sum
+
+# Dependency/vendor directories (uncomment if you vendor deps)
+# vendor/
+
+# Coverage and profiling
+*.coverprofile
+coverage.out
+coverage.html
+*.prof
+*.pprof
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# IDE/editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
