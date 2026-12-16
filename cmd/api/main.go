@@ -1,9 +1,14 @@
 package main
 
 import (
-	"errors"
+	"context"
 	"fmt"
+	"log"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/jusxtdev/go-url-shortner/internal/controller"
 )
@@ -14,14 +19,31 @@ func main(){
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /", c.Health)
-
 	mux.HandleFunc("POST /url", c.POSTLongUrl)
 
-	err := http.ListenAndServe(":8080", mux)
-	if errors.Is(err, http.ErrServerClosed) {
-		fmt.Println("Server Closed")
-	} else if err != nil {
-		fmt.Printf("error : %s\n", err)
+	srvr := &http.Server{
+		Addr: ":8080",
+		Handler: mux,
 	}
+	go func(){
+		fmt.Println("Server starting on :8080")
+		err := srvr.ListenAndServe()
+		if err != nil && err != http.ErrServerClosed {
+			log.Fatalf("Listen Serve %v\n", err)
+		}
+	}()
+
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGTERM, syscall.SIGINT)
+	<-quit
+
+	ctx, cancel := context.WithTimeout(context.Background(), 30 * time.Second)
+	defer cancel()
+
+	err := srvr.Shutdown(ctx)
+	if err != nil {
+		log.Fatalf("Shutdown err %v\n", err)
+	}
+	fmt.Println("Shutdown")
 
 }
