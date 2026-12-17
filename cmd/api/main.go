@@ -27,6 +27,7 @@ func main(){
 
 	mux.HandleFunc("GET /", c.Health)
 	mux.HandleFunc("POST /url", c.POSTLongUrl)
+	mux.HandleFunc("GET /{shortID}", c.RedirectToLongUrl)
 
 	srvr := &http.Server{
 		Addr: ":8080",

@@ -106,3 +106,24 @@ func (c *URLController) POSTLongUrl(w http.ResponseWriter, r *http.Request) {
 	}
 	response.WriteJSONResponse(w, http.StatusCreated, resp)
 }
+
+func (c *URLController) RedirectToLongUrl(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		response.WriteMethodNotAllowed(w)
+		return
+	}
+	identifier := r.URL.Path[1:]
+
+	longUrl, err := c.UrlRepo.SelectLongUrlFromIdentifier(r.Context(), identifier)
+	if err != nil {
+		fmt.Printf("error : %v", err)
+		response.WriteJSONResponse(w, http.StatusInternalServerError, response.Response{Status: false,Msg: "internal server error"})
+		return
+	}
+	if longUrl == "" {
+		response.WriteJSONResponse(w, http.StatusNotFound, response.Response{Status: false, Msg: "not found"})
+		return
+	}
+
+	http.Redirect(w, r, longUrl, http.StatusFound)
+}

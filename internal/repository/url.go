@@ -50,3 +50,18 @@ func (ur *UrlRepository) InsertUrl(ctx context.Context, longUrl string, identifi
 	}
 	return nil
 }
+
+func (ur *UrlRepository) SelectLongUrlFromIdentifier(ctx context.Context, identifier string) (string, error) {
+	var longUrl string
+
+	query := `SELECT long_url FROM url WHERE identifier = $1;`
+
+	err := ur.Db.QueryRowContext(ctx, query, identifier).Scan(&longUrl)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows){
+			return "", nil
+		}
+		return "", fmt.Errorf("querying long_url for identifier %s : %v", identifier, err)
+	}
+	return longUrl, nil
+}
