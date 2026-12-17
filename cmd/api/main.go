@@ -14,7 +14,7 @@ import (
 	"github.com/jusxtdev/go-url-shortner/internal/controller"
 )
 
-func main(){
+func main() {
 	// load environment variables
 	env := config.LoadEnv()
 
@@ -25,33 +25,54 @@ func main(){
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("GET /", c.Health)
-	mux.HandleFunc("POST /url", c.POSTLongUrl)
-	mux.HandleFunc("GET /{shortID}", c.RedirectToLongUrl)
+	RegisterRoutes(mux, c)
 
+	srvr := CreateAndRunServer(mux)
+
+	err := Shutdown(srvr)
+	if err != nil {
+		log.Fatalf("Shutdown err %v\n", err)
+	}
+
+	fmt.Println("Shutdown")
+}
+
+// creates a server and runs it in a goroutine, returns the server instance
+func CreateAndRunServer(mux *http.ServeMux) *http.Server {
 	srvr := &http.Server{
-		Addr: ":8080",
+		Addr:    ":8080",
 		Handler: mux,
 	}
-	go func(){
+	go func() {
 		fmt.Println("Server starting on :8080")
 		err := srvr.ListenAndServe()
 		if err != nil && err != http.ErrServerClosed {
 			log.Fatalf("Listen Serve %v\n", err)
 		}
 	}()
+	return srvr
+}
 
+// waits for SIGTERM or SIGINT signal and gracefully shuts down the server
+// SIGTERM - signal sent by the OS when the process is being terminated
+// SIGINT - signal sent by the OS when the process is being interrupted (Ctrl+C)
+func Shutdown(srvr *http.Server) error {
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGTERM, syscall.SIGINT)
 	<-quit
 
-	ctx, cancel := context.WithTimeout(context.Background(), 30 * time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
 	err := srvr.Shutdown(ctx)
 	if err != nil {
-		log.Fatalf("Shutdown err %v\n", err)
+		return fmt.Errorf("Shutdown err %v\n", err)
 	}
-	fmt.Println("Shutdown")
+	return nil
+}
 
+func RegisterRoutes(mux *http.ServeMux, c *controller.URLController) {
+	mux.HandleFunc("GET /", c.Health)
+	mux.HandleFunc("POST /url", c.POSTLongUrl)
+	mux.HandleFunc("GET /{shortID}", c.RedirectToLongUrl)
 }
