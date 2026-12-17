@@ -21,7 +21,7 @@ func main(){
 	db := config.ConnectDB(env.DATABASE_URL)
 	defer db.Close()
 
-	c := controller.NewURLController()
+	c := controller.NewURLController(db, &env)
 
 	mux := http.NewServeMux()
 

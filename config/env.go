@@ -9,6 +9,7 @@ import (
 
 type Env struct {
 	DATABASE_URL string
+	BASE_URL     string
 }
 
 func LoadEnv() Env {
@@ -19,5 +20,6 @@ func LoadEnv() Env {
 	}
 
 	env.DATABASE_URL = os.Getenv("DATABASE_URL")
+	env.BASE_URL = os.Getenv("BASE_URL")
 	return env
 }
