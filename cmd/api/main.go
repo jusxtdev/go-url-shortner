@@ -10,10 +10,17 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/jusxtdev/go-url-shortner/config"
 	"github.com/jusxtdev/go-url-shortner/internal/controller"
 )
 
 func main(){
+	// load environment variables
+	env := config.LoadEnv()
+
+	db := config.ConnectDB(env.DATABASE_URL)
+	defer db.Close()
+
 	c := controller.NewURLController()
 
 	mux := http.NewServeMux()
