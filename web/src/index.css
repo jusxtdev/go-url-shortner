@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --ayu-bg: #0b0e14;
+  --ayu-panel: #0f131a;
+  --ayu-line: #1c212b;
+  --ayu-fg: #bfbdb6;
+  --ayu-muted: #6c7380;
+  --ayu-accent: #e6b450;
+  --ayu-orange: #ffb454;
+  --ayu-green: #7fd962;
+  --ayu-cyan: #39bae6;
+  --ayu-red: #f07178;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--ayu-bg);
+  color: var(--ayu-fg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: #409fff4d;
+  color: var(--ayu-fg);
+}
+
+a {
+  color: var(--ayu-cyan);
+}
+
+input::placeholder {
+  color: #4d5563;
+}
