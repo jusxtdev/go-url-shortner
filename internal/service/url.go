@@ -5,16 +5,22 @@ import (
 	"fmt"
 
 	"github.com/jusxtdev/go-url-shortner/internal/apperrors"
-	"github.com/jusxtdev/go-url-shortner/internal/repository"
 	"github.com/jusxtdev/go-url-shortner/internal/shortid"
 )
 
+type UrlRepository interface {
+	ExistsLongUrl(ctx context.Context, longUrl string) (bool, error)
+	SelectIdentifierFromLongUrl(ctx context.Context, longUrl string) (string, error)
+	InsertUrl(ctx context.Context, longUrl string, identifier string) error
+	SelectLongUrlFromIdentifier(ctx context.Context, identifier string) (string, error)
+}
+
 type UrlService struct {
-	UrlRepo *repository.UrlRepository
+	UrlRepo UrlRepository
 	BaseUrl string
 }
 
-func NewUrlService(urlRepo *repository.UrlRepository, baseUrl string) *UrlService {
+func NewUrlService(urlRepo UrlRepository, baseUrl string) *UrlService {
 	return &UrlService{
 		UrlRepo: urlRepo,
 		BaseUrl: baseUrl,
