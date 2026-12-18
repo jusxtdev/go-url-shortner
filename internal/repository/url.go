@@ -11,17 +11,23 @@ type UrlRepository struct {
 	Db *sql.DB
 }
 
+func NewUrlRepository(db *sql.DB) *UrlRepository {
+	return &UrlRepository{
+		Db: db,
+	}
+}
+
 // check if long url exists
 func (ur *UrlRepository) ExistsLongUrl(ctx context.Context, longUrl string) (bool, error) {
 	var exists bool
 
 	query := `SELECT EXISTS (
-		SELECT * FROM url WHERE long_url = $1 
+		SELECT * FROM url WHERE long_url = $1
 	);`
 
 	err := ur.Db.QueryRowContext(ctx, query, longUrl).Scan(&exists)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows){
+		if errors.Is(err, sql.ErrNoRows) {
 			return false, nil
 		}
 		return false, fmt.Errorf("querying long_url %s : %v", longUrl, err)
@@ -37,7 +43,7 @@ func (ur *UrlRepository) SelectIdentifierFromLongUrl(ctx context.Context, longUr
 	err := ur.Db.QueryRowContext(ctx, query, longUrl).Scan(&identifier)
 	if err != nil {
 		return "", fmt.Errorf("querying identifier for long_url %s : %v", longUrl, err)
-	} 
+	}
 	return identifier, nil
 }
 
@@ -58,7 +64,7 @@ func (ur *UrlRepository) SelectLongUrlFromIdentifier(ctx context.Context, identi
 
 	err := ur.Db.QueryRowContext(ctx, query, identifier).Scan(&longUrl)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows){
+		if errors.Is(err, sql.ErrNoRows) {
 			return "", nil
 		}
 		return "", fmt.Errorf("querying long_url for identifier %s : %v", identifier, err)

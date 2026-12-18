@@ -11,7 +11,9 @@ import (
 	"time"
 
 	"github.com/jusxtdev/go-url-shortner/config"
-	"github.com/jusxtdev/go-url-shortner/internal/controller"
+	"github.com/jusxtdev/go-url-shortner/internal/handler"
+	"github.com/jusxtdev/go-url-shortner/internal/repository"
+	"github.com/jusxtdev/go-url-shortner/internal/service"
 )
 
 func main() {
@@ -21,11 +23,13 @@ func main() {
 	db := config.ConnectDB(env.DATABASE_URL)
 	defer db.Close()
 
-	c := controller.NewURLController(db, &env)
+	urlRepo := repository.NewUrlRepository(db)
+	urlService := service.NewUrlService(urlRepo, env.BASE_URL)
+	h := handler.NewURLHandler(urlService)
 
 	mux := http.NewServeMux()
 
-	RegisterRoutes(mux, c)
+	RegisterRoutes(mux, h)
 
 	srvr := CreateAndRunServer(mux)
 
@@ -71,8 +75,8 @@ func Shutdown(srvr *http.Server) error {
 	return nil
 }
 
-func RegisterRoutes(mux *http.ServeMux, c *controller.URLController) {
-	mux.HandleFunc("GET /", c.Health)
-	mux.HandleFunc("POST /url", c.POSTLongUrl)
-	mux.HandleFunc("GET /s/{shortID}", c.RedirectToLongUrl)
+func RegisterRoutes(mux *http.ServeMux, h *handler.URLHandler) {
+	mux.HandleFunc("GET /", h.Health)
+	mux.HandleFunc("POST /url", h.POSTLongUrl)
+	mux.HandleFunc("GET /s/{shortID}", h.RedirectToLongUrl)
 }
