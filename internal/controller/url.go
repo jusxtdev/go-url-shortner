@@ -112,12 +112,16 @@ func (c *URLController) RedirectToLongUrl(w http.ResponseWriter, r *http.Request
 		response.WriteMethodNotAllowed(w)
 		return
 	}
-	identifier := r.URL.Path[1:]
+	identifier := r.PathValue("shortID")
+	if identifier == "" {
+		response.WriteJSONResponse(w, http.StatusNotFound, response.Response{Status: false, Msg: "not found"})
+		return
+	}
 
 	longUrl, err := c.UrlRepo.SelectLongUrlFromIdentifier(r.Context(), identifier)
 	if err != nil {
 		fmt.Printf("error : %v", err)
-		response.WriteJSONResponse(w, http.StatusInternalServerError, response.Response{Status: false,Msg: "internal server error"})
+		response.WriteJSONResponse(w, http.StatusInternalServerError, response.Response{Status: false, Msg: "internal server error"})
 		return
 	}
 	if longUrl == "" {

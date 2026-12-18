@@ -74,5 +74,5 @@ func Shutdown(srvr *http.Server) error {
 func RegisterRoutes(mux *http.ServeMux, c *controller.URLController) {
 	mux.HandleFunc("GET /", c.Health)
 	mux.HandleFunc("POST /url", c.POSTLongUrl)
-	mux.HandleFunc("GET /{shortID}", c.RedirectToLongUrl)
+	mux.HandleFunc("GET /s/{shortID}", c.RedirectToLongUrl)
 }

@@ -24,5 +24,5 @@ func GenerateShortID(length int) (string, error) {
 }
 
 func GetUrlFromShortID(baseUrl string, shortID string) string {
-	return baseUrl + "/" + shortID
+	return baseUrl + "/s/" + shortID
 }
