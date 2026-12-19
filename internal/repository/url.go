@@ -42,6 +42,9 @@ func (ur *UrlRepository) SelectIdentifierFromLongUrl(ctx context.Context, longUr
 
 	err := ur.Db.QueryRowContext(ctx, query, longUrl).Scan(&identifier)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return "", nil
+		}
 		return "", fmt.Errorf("querying identifier for long_url %s : %v", longUrl, err)
 	}
 	return identifier, nil
