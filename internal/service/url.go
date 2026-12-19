@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"fmt"
+	u "net/url"
 
 	"github.com/jusxtdev/go-url-shortner/internal/apperrors"
 	"github.com/jusxtdev/go-url-shortner/internal/shortid"
@@ -69,4 +70,26 @@ func (s *UrlService) GetLongUrl(ctx context.Context, identifier string) (string,
 		return "", apperrors.ErrUrlNotFound
 	}
 	return longUrl, nil
+}
+
+func (s *UrlService) IsValidUrl(url string) bool {
+	if url == "" {
+		return false
+	}
+
+	_, err := u.ParseRequestURI(url)
+	if err != nil {
+		return false
+	}
+
+	u, err := u.Parse(url)
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		return false
+	}
+
+	if u.Scheme != "http" && u.Scheme != "https" {
+		return false
+	}
+
+	return true
 }

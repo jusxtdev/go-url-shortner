@@ -46,6 +46,16 @@ func (h *URLHandler) POSTLongUrl(w http.ResponseWriter, r *http.Request) {
 			Status: false,
 			Msg:    "bad request",
 		})
+		return
+	}
+
+	isValid := h.UrlService.IsValidUrl(payload.Long_url)
+	if !isValid {
+		response.WriteJSONResponse(w, http.StatusBadRequest, response.Response{
+			Status: false,
+			Msg:    "invalid url",
+		})
+		return
 	}
 
 	shortUrl, err := h.UrlService.AddUrl(r.Context(), payload.Long_url)
@@ -82,9 +92,11 @@ func (h *URLHandler) RedirectToLongUrl(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case errors.Is(err, apperrors.ErrUrlNotFound):
 			response.WriteJSONResponse(w, http.StatusNotFound, response.Response{Status: false, Msg: "not found"})
+			return
 		default:
 			fmt.Print("error : ", err)
 			response.WriteJSONResponse(w, http.StatusInternalServerError, response.Response{Status: false, Msg: "internal server error"})
+			return
 		}
 	}
 

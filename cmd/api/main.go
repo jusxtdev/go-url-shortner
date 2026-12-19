@@ -64,10 +64,8 @@ func Shutdown(srvr *http.Server) error {
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGTERM, syscall.SIGINT)
 	<-quit
-
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-
 	err := srvr.Shutdown(ctx)
 	if err != nil {
 		return fmt.Errorf("Shutdown err %v\n", err)
