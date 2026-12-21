@@ -24,7 +24,7 @@ func main() {
 	defer db.Close()
 
 	urlRepo := repository.NewUrlRepository(db)
-	urlService := service.NewUrlService(urlRepo, env.BASE_URL)
+	urlService := service.NewUrlService(urlRepo, env.ShortURLBase())
 	h := handler.NewURLHandler(urlService)
 
 	mux := http.NewServeMux()

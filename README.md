@@ -2,7 +2,7 @@
 
 A small URL shortener with a Go backend and a React (Vite + TypeScript) frontend.
 
-The backend exposes an API for creating short URLs and redirecting short IDs to their original long URLs. Short links are generated as `BASE_URL/s/{shortID}`.
+The backend exposes an API for creating short URLs and redirecting short IDs to their original long URLs. Short links are generated as `<base URL>/s/{shortID}`, where the base URL is `BASE_URL` in development and `DEPLOYED_URL` in production.
 
 ## Tech Stack
 
@@ -40,12 +40,17 @@ The backend exposes an API for creating short URLs and redirecting short IDs to 
 The backend reads environment variables (and loads `.env` if present):
 
 ```env
+MODE=development
 DATABASE_URL=postgres://user:password@localhost:5432/urlshortnerdb
 BASE_URL=http://localhost:8080
+DEPLOYED_URL=https://your-backend.onrender.com
 ```
 
+- `MODE` — `development` (default) uses `BASE_URL` for short links; `production` uses `DEPLOYED_URL`
 - `DATABASE_URL` — PostgreSQL connection string
-- `BASE_URL` — base URL used when building short links (e.g. `http://localhost:8080/s/abc12345`)
+- `BASE_URL` — base URL used for short links in development (e.g. `http://localhost:8080/s/abc12345`)
+- `DEPLOYED_URL` — base URL used for short links in production (e.g. `https://your-backend.onrender.com/s/abc12345`)
+- `PORT` — optional; defaults to `8080` (Render injects this automatically)
 
 ## Database Setup
 
