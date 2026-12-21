@@ -31,7 +31,7 @@ func main() {
 
 	RegisterRoutes(mux, h)
 
-	srvr := CreateAndRunServer(mux)
+	srvr := CreateAndRunServer(mux, env.PORT)
 
 	err := Shutdown(srvr)
 	if err != nil {
@@ -42,13 +42,19 @@ func main() {
 }
 
 // creates a server and runs it in a goroutine, returns the server instance
-func CreateAndRunServer(mux *http.ServeMux) *http.Server {
+func CreateAndRunServer(mux *http.ServeMux, port string) *http.Server {
+	var addr string
+	if port == "" {
+		addr = ":8080"
+	} else {
+		addr = ":" + port
+	}
 	srvr := &http.Server{
-		Addr:    ":8080",
+		Addr:    addr,
 		Handler: mux,
 	}
 	go func() {
-		fmt.Println("Server starting on :8080")
+		fmt.Printf("Server starting on %s\n", addr)
 		err := srvr.ListenAndServe()
 		if err != nil && err != http.ErrServerClosed {
 			log.Fatalf("Listen Serve %v\n", err)
