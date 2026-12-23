@@ -14,11 +14,12 @@ const (
 )
 
 type Env struct {
-	DATABASE_URL string
-	BASE_URL     string
-	DEPLOYED_URL string
-	MODE         string
-	PORT         string
+	DATABASE_URL    string
+	BASE_URL        string
+	DEPLOYED_URL    string
+	MODE            string
+	PORT            string
+	ALLOWED_ORIGINS []string
 }
 
 func LoadEnv() Env {
@@ -33,6 +34,18 @@ func LoadEnv() Env {
 	env.DEPLOYED_URL = os.Getenv("DEPLOYED_URL")
 	env.MODE = os.Getenv("MODE")
 	env.PORT = os.Getenv("PORT")
+
+	origins := os.Getenv("ALLOWED_ORIGINS")
+	if origins == "" {
+		env.ALLOWED_ORIGINS = []string{"*"}
+	} else {
+		// Split the origins by comma and trim whitespace
+		originList := strings.Split(origins, ",")
+		for i, origin := range originList {
+			originList[i] = strings.TrimSpace(origin)
+		}
+		env.ALLOWED_ORIGINS = originList
+	}
 
 	switch env.mode() {
 	case "", ModeDevelopment, ModeProduction:

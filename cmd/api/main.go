@@ -14,6 +14,7 @@ import (
 	"github.com/jusxtdev/go-url-shortner/internal/handler"
 	"github.com/jusxtdev/go-url-shortner/internal/repository"
 	"github.com/jusxtdev/go-url-shortner/internal/service"
+	"github.com/jusxtdev/go-url-shortner/middleware"
 )
 
 func main() {
@@ -31,7 +32,10 @@ func main() {
 
 	RegisterRoutes(mux, h)
 
-	srvr := CreateAndRunServer(mux, env.PORT)
+	// attach options pre-flight middelware to mux
+	router := middleware.OptionsMiddleware(mux, env.ALLOWED_ORIGINS)
+
+	srvr := CreateAndRunServer(router, env.PORT)
 
 	err := Shutdown(srvr)
 	if err != nil {
@@ -42,7 +46,7 @@ func main() {
 }
 
 // creates a server and runs it in a goroutine, returns the server instance
-func CreateAndRunServer(mux *http.ServeMux, port string) *http.Server {
+func CreateAndRunServer(router http.Handler, port string) *http.Server {
 	var addr string
 	if port == "" {
 		addr = ":8080"
@@ -51,7 +55,7 @@ func CreateAndRunServer(mux *http.ServeMux, port string) *http.Server {
 	}
 	srvr := &http.Server{
 		Addr:    addr,
-		Handler: mux,
+		Handler: router,
 	}
 	go func() {
 		fmt.Printf("Server starting on %s\n", addr)
