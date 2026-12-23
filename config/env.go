@@ -2,6 +2,7 @@ package config
 
 import (
 	"log"
+	"log/slog"
 	"os"
 	"strings"
 
@@ -38,7 +39,7 @@ func LoadEnv() Env {
 	env.LOG_LEVEL = os.Getenv("LOG_LEVEL")
 
 	origins := os.Getenv("ALLOWED_ORIGINS")
-	log.Printf("ALLOWED_ORIGINS: %q", origins)
+	slog.Info("origins", "ALLOWED_ORIGINS: %q", origins)
 	if origins == "" {
 		env.ALLOWED_ORIGINS = []string{"*"}
 	} else {
