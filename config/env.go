@@ -19,6 +19,7 @@ type Env struct {
 	DEPLOYED_URL    string
 	MODE            string
 	PORT            string
+	LOG_LEVEL       string
 	ALLOWED_ORIGINS []string
 }
 
@@ -34,6 +35,7 @@ func LoadEnv() Env {
 	env.DEPLOYED_URL = os.Getenv("DEPLOYED_URL")
 	env.MODE = os.Getenv("MODE")
 	env.PORT = os.Getenv("PORT")
+	env.LOG_LEVEL = os.Getenv("LOG_LEVEL")
 
 	origins := os.Getenv("ALLOWED_ORIGINS")
 	if origins == "" {

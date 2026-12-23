@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -16,9 +17,10 @@ import (
 func newMockHandler(t *testing.T) (*handler.URLHandler, *mocks.MockUrlRepo) {
 	t.Helper()
 	testBaseUrl := "http://localhost:8080"
+	logger := slog.New(slog.DiscardHandler)
 	mockRepo := mocks.NewMockUrlRepo()
-	mockService := service.NewUrlService(mockRepo, testBaseUrl)
-	mockHandler := handler.NewURLHandler(mockService)
+	mockService := service.NewUrlService(mockRepo, testBaseUrl, logger)
+	mockHandler := handler.NewURLHandler(mockService, logger)
 
 	return mockHandler, mockRepo
 }

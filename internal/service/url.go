@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	u "net/url"
 
 	"github.com/jusxtdev/go-url-shortner/internal/apperrors"
@@ -19,56 +20,70 @@ type UrlRepository interface {
 type UrlService struct {
 	UrlRepo UrlRepository
 	BaseUrl string
+	Logger  *slog.Logger
 }
 
-func NewUrlService(urlRepo UrlRepository, baseUrl string) *UrlService {
+func NewUrlService(urlRepo UrlRepository, baseUrl string, logger *slog.Logger) *UrlService {
 	return &UrlService{
 		UrlRepo: urlRepo,
 		BaseUrl: baseUrl,
+		Logger:  logger,
 	}
 }
 
 func (s *UrlService) AddUrl(ctx context.Context, longUrl string) (string, error) {
+	const op = "add_url"
+	s.Logger.Debug("creating short url", "operation", op)
+
 	// check if long url exists
 	exists, err := s.UrlRepo.ExistsLongUrl(ctx, longUrl)
 	if err != nil {
-		return "", fmt.Errorf("internal server error : %v", err)
+		s.Logger.Error("checking long url existence failed", "operation", op, "error", err)
+		return "", fmt.Errorf("checking long url existence: %w", err)
 	}
 	if exists {
 		// respond with existing short url
 		identifier, err := s.UrlRepo.SelectIdentifierFromLongUrl(ctx, longUrl)
 		if err != nil {
-			return "", fmt.Errorf("internal server error : %v", err)
+			s.Logger.Error("fetching existing identifier failed", "operation", op, "error", err)
+			return "", fmt.Errorf("fetching existing identifier: %w", err)
 		}
 
-		shortUrl := shortid.GetUrlFromShortID(s.BaseUrl, identifier)
-		return shortUrl, nil
+		s.Logger.Info("reused existing short url", "operation", op, "identifier", identifier)
+		return shortid.GetUrlFromShortID(s.BaseUrl, identifier), nil
 	}
 
 	// generate new identifier
 	identifier, err := shortid.GenerateShortID(8)
 	if err != nil {
-		return "", fmt.Errorf("internal server error : %v", err)
+		s.Logger.Error("generating short id failed", "operation", op, "error", err)
+		return "", fmt.Errorf("generating short id: %w", err)
 	}
 
 	// store long_url and it's identifier
-	err = s.UrlRepo.InsertUrl(ctx, longUrl, identifier)
-	if err != nil {
-		return "", fmt.Errorf("internal server error : %v", err)
+	if err := s.UrlRepo.InsertUrl(ctx, longUrl, identifier); err != nil {
+		s.Logger.Error("inserting url failed", "operation", op, "identifier", identifier, "error", err)
+		return "", fmt.Errorf("inserting url: %w", err)
 	}
 
-	shortUrl := shortid.GetUrlFromShortID(s.BaseUrl, identifier)
-	return shortUrl, nil
+	s.Logger.Info("created short url", "operation", op, "identifier", identifier)
+	return shortid.GetUrlFromShortID(s.BaseUrl, identifier), nil
 }
 
 func (s *UrlService) GetLongUrl(ctx context.Context, identifier string) (string, error) {
+	const op = "get_long_url"
+
 	longUrl, err := s.UrlRepo.SelectLongUrlFromIdentifier(ctx, identifier)
 	if err != nil {
-		return "", fmt.Errorf("internal server error : %v", err)
+		s.Logger.Error("looking up long url failed", "operation", op, "identifier", identifier, "error", err)
+		return "", fmt.Errorf("looking up long url: %w", err)
 	}
 	if longUrl == "" {
+		s.Logger.Debug("short url not found", "operation", op, "identifier", identifier)
 		return "", apperrors.ErrUrlNotFound
 	}
+
+	s.Logger.Debug("resolved short url", "operation", op, "identifier", identifier)
 	return longUrl, nil
 }
 

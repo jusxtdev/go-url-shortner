@@ -3,7 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
+	"log/slog"
 	"net/http"
 
 	"github.com/jusxtdev/go-url-shortner/internal/apperrors"
@@ -13,11 +13,13 @@ import (
 
 type URLHandler struct {
 	UrlService *service.UrlService
+	Logger     *slog.Logger
 }
 
-func NewURLHandler(urlService *service.UrlService) *URLHandler {
+func NewURLHandler(urlService *service.UrlService, logger *slog.Logger) *URLHandler {
 	return &URLHandler{
 		UrlService: urlService,
+		Logger:     logger,
 	}
 }
 
@@ -42,6 +44,7 @@ func (h *URLHandler) POSTLongUrl(w http.ResponseWriter, r *http.Request) {
 	var payload POSTLongUrlRequest
 	err := json.NewDecoder(r.Body).Decode(&payload)
 	if err != nil {
+		h.Logger.Warn("invalid request payload", "operation", "create_short_url", "error", err)
 		response.WriteJSONResponse(w, http.StatusBadRequest, response.Response{
 			Status: false,
 			Msg:    "bad request",
@@ -51,6 +54,7 @@ func (h *URLHandler) POSTLongUrl(w http.ResponseWriter, r *http.Request) {
 
 	isValid := h.UrlService.IsValidUrl(payload.Long_url)
 	if !isValid {
+		h.Logger.Warn("invalid long url rejected", "operation", "create_short_url")
 		response.WriteJSONResponse(w, http.StatusBadRequest, response.Response{
 			Status: false,
 			Msg:    "invalid url",
@@ -60,8 +64,7 @@ func (h *URLHandler) POSTLongUrl(w http.ResponseWriter, r *http.Request) {
 
 	shortUrl, err := h.UrlService.AddUrl(r.Context(), payload.Long_url)
 	if err != nil {
-		// as per the current implementation, this error will be returned only when there is internal server error
-		fmt.Print("error : ", err)
+		// AddUrl logs the underlying failure; avoid logging the same error twice.
 		response.WriteJSONResponse(w, http.StatusInternalServerError, response.Response{Status: false, Msg: "internal server error"})
 		return
 	}
@@ -84,6 +87,7 @@ func (h *URLHandler) RedirectToLongUrl(w http.ResponseWriter, r *http.Request) {
 	}
 	identifier := r.PathValue("shortID")
 	if identifier == "" {
+		h.Logger.Warn("missing short id", "operation", "redirect")
 		response.WriteJSONResponse(w, http.StatusNotFound, response.Response{Status: false, Msg: "not found"})
 		return
 	}
@@ -94,7 +98,7 @@ func (h *URLHandler) RedirectToLongUrl(w http.ResponseWriter, r *http.Request) {
 			response.WriteJSONResponse(w, http.StatusNotFound, response.Response{Status: false, Msg: "not found"})
 			return
 		default:
-			fmt.Print("error : ", err)
+			// GetLongUrl logs the underlying failure; avoid logging the same error twice.
 			response.WriteJSONResponse(w, http.StatusInternalServerError, response.Response{Status: false, Msg: "internal server error"})
 			return
 		}

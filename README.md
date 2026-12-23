@@ -24,6 +24,7 @@ The backend exposes an API for creating short URLs and redirecting short IDs to 
 │   ├── response/            # JSON response helpers
 │   ├── apperrors/           # App-level errors
 │   └── model/               # Models
+├── middleware/              # HTTP middleware (CORS preflight)
 ├── migrations/              # SQL migrations
 ├── tests/mocks/             # Test mocks
 └── web/                     # React frontend
@@ -44,12 +45,16 @@ MODE=development
 DATABASE_URL=postgres://user:password@localhost:5432/urlshortnerdb
 BASE_URL=http://localhost:8080
 DEPLOYED_URL=https://your-backend.onrender.com
+LOG_LEVEL=INFO
+ALLOWED_ORIGINS=http://localhost:5173
 ```
 
 - `MODE` — `development` (default) uses `BASE_URL` for short links; `production` uses `DEPLOYED_URL`
 - `DATABASE_URL` — PostgreSQL connection string
 - `BASE_URL` — base URL used for short links in development (e.g. `http://localhost:8080/s/abc12345`)
 - `DEPLOYED_URL` — base URL used for short links in production (e.g. `https://your-backend.onrender.com/s/abc12345`)
+- `LOG_LEVEL` — optional; `DEBUG`, `INFO` (default), `WARN`, or `ERROR`. Application logs are emitted as JSON to stdout.
+- `ALLOWED_ORIGINS` — comma-separated CORS origins; defaults to `*`
 - `PORT` — optional; defaults to `8080` (Render injects this automatically)
 
 ## Database Setup

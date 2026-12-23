@@ -3,6 +3,7 @@ package service_test
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"strings"
 	"testing"
 
@@ -16,8 +17,9 @@ const testBaseURL = "http://localhost:8080"
 func newTestService(t *testing.T) (*service.UrlService, *mocks.MockUrlRepo) {
 	t.Helper()
 
+	logger := slog.New(slog.DiscardHandler)
 	repo := mocks.NewMockUrlRepo()
-	svc := service.NewUrlService(repo, testBaseURL)
+	svc := service.NewUrlService(repo, testBaseURL, logger)
 	return svc, repo
 }
 
@@ -108,7 +110,7 @@ func TestAddUrl(t *testing.T) {
 			existsFn: func(ctx context.Context, longUrl string) (bool, error) {
 				return false, dbErr
 			},
-		}, testBaseURL)
+		}, testBaseURL, slog.New(slog.DiscardHandler))
 
 		shortURL, err := svc.AddUrl(context.Background(), "https://example.com")
 		if err == nil {
@@ -128,7 +130,7 @@ func TestAddUrl(t *testing.T) {
 			selectIDFn: func(ctx context.Context, longUrl string) (string, error) {
 				return "", dbErr
 			},
-		}, testBaseURL)
+		}, testBaseURL, slog.New(slog.DiscardHandler))
 
 		shortURL, err := svc.AddUrl(context.Background(), "https://example.com")
 		if err == nil {
@@ -148,7 +150,7 @@ func TestAddUrl(t *testing.T) {
 			insertFn: func(ctx context.Context, longUrl string, identifier string) error {
 				return dbErr
 			},
-		}, testBaseURL)
+		}, testBaseURL, slog.New(slog.DiscardHandler))
 
 		shortURL, err := svc.AddUrl(context.Background(), "https://example.com")
 		if err == nil {
@@ -194,7 +196,7 @@ func TestGetLongUrl(t *testing.T) {
 			selectLongFn: func(ctx context.Context, identifier string) (string, error) {
 				return "", dbErr
 			},
-		}, testBaseURL)
+		}, testBaseURL, slog.New(slog.DiscardHandler))
 
 		got, err := svc.GetLongUrl(context.Background(), "abc12345")
 		if err == nil {

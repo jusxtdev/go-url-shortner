@@ -30,7 +30,7 @@ func (ur *UrlRepository) ExistsLongUrl(ctx context.Context, longUrl string) (boo
 		if errors.Is(err, sql.ErrNoRows) {
 			return false, nil
 		}
-		return false, fmt.Errorf("querying long_url %s : %v", longUrl, err)
+		return false, fmt.Errorf("querying long url existence: %w", err)
 	}
 	return exists, nil
 }
@@ -45,7 +45,7 @@ func (ur *UrlRepository) SelectIdentifierFromLongUrl(ctx context.Context, longUr
 		if errors.Is(err, sql.ErrNoRows) {
 			return "", nil
 		}
-		return "", fmt.Errorf("querying identifier for long_url %s : %v", longUrl, err)
+		return "", fmt.Errorf("querying identifier by long url: %w", err)
 	}
 	return identifier, nil
 }
@@ -55,7 +55,7 @@ func (ur *UrlRepository) InsertUrl(ctx context.Context, longUrl string, identifi
 
 	_, err := ur.Db.ExecContext(ctx, query, longUrl, identifier)
 	if err != nil {
-		return fmt.Errorf("inserting url %s with identifier %s : %v", longUrl, identifier, err)
+		return fmt.Errorf("inserting url with identifier %s: %w", identifier, err)
 	}
 	return nil
 }
@@ -70,7 +70,7 @@ func (ur *UrlRepository) SelectLongUrlFromIdentifier(ctx context.Context, identi
 		if errors.Is(err, sql.ErrNoRows) {
 			return "", nil
 		}
-		return "", fmt.Errorf("querying long_url for identifier %s : %v", identifier, err)
+		return "", fmt.Errorf("querying long url by identifier %s: %w", identifier, err)
 	}
 	return longUrl, nil
 }
