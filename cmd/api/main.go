@@ -33,7 +33,6 @@ func main() {
 
 	urlRepo := repository.NewUrlRepository(db)
 	shortURLBase := env.ShortURLBase()
-	slog.Info("short url base", "base_url", shortURLBase)
 	urlService := service.NewUrlService(urlRepo, shortURLBase, logger)
 	h := handler.NewURLHandler(urlService, logger)
 
