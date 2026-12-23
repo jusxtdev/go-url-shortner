@@ -224,7 +224,7 @@ export default function App() {
           </Card>
 
           <p className="text-center text-xs font-mono text-zinc-600 tabular-nums">
-            API: POST /url · GET /s/:id · proxy → localhost:8080
+            API: POST /url · GET /s/:id
           </p>
         </main>
       </div>

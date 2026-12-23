@@ -100,6 +100,8 @@ The Vite dev server proxies API/short-link paths to the Go backend:
 
 This lets the frontend call the backend using relative URLs during development.
 
+When deployed to Render with the frontend and backend as separate services, set `VITE_API_URL` on the Static Site to the backend origin (e.g. `https://your-backend.onrender.com`). Vite inlines it into the production bundle, so changing it requires a redeploy. Also set `ALLOWED_ORIGINS` on the backend to the frontend origin so the browser's CORS preflight is allowed.
+
 ## API
 
 ### Health check

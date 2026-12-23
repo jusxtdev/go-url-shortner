@@ -10,8 +10,10 @@ export type ShortenResult = {
   existed: boolean
 }
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
+
 export async function createShortUrl(longUrl: string): Promise<ShortenResult> {
-  const res = await fetch('/url', {
+  const res = await fetch(`${API_BASE_URL}/url`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ long_url: longUrl }),
