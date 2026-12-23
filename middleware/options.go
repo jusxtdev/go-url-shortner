@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"log/slog"
 	"net/http"
 )
 
@@ -13,6 +14,7 @@ func OptionsMiddleware(next *http.ServeMux, allowedOrigins []string) http.Handle
 			allowed[origin] = 1
 		}
 	}
+	slog.Debug("OptionsMiddleware initialized", "allowedOrigins", allowedOrigins)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := r.Header.Get("Origin")
