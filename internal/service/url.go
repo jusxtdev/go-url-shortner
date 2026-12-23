@@ -24,6 +24,7 @@ type UrlService struct {
 }
 
 func NewUrlService(urlRepo UrlRepository, baseUrl string, logger *slog.Logger) *UrlService {
+	slog.Debug("creating url service", "base_url", baseUrl)
 	return &UrlService{
 		UrlRepo: urlRepo,
 		BaseUrl: baseUrl,
