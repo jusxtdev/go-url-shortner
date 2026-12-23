@@ -38,6 +38,7 @@ func LoadEnv() Env {
 	env.LOG_LEVEL = os.Getenv("LOG_LEVEL")
 
 	origins := os.Getenv("ALLOWED_ORIGINS")
+	slog.Printf("ALLOWED_ORIGINS: %q", origins)
 	if origins == "" {
 		env.ALLOWED_ORIGINS = []string{"*"}
 	} else {
